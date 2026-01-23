@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    fountain (0.1.0)
+    fountain-ruby (0.1.0)
 
 GEM
   remote: https://rubygems.org/
@@ -81,7 +81,7 @@ PLATFORMS
   ruby
 
 DEPENDENCIES
-  fountain!
+  fountain-ruby!
   irb
   minitest (~> 5.16)
   rake (~> 13.0)
