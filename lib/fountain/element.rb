@@ -3,11 +3,11 @@
 module Fountain
   class Element
     attr_accessor :element_type,
-                  :element_text,
-                  :is_centered,
-                  :scene_number,
-                  :is_dual_dialogue,
-                  :section_depth
+      :element_text,
+      :is_centered,
+      :scene_number,
+      :is_dual_dialogue,
+      :section_depth
 
     def initialize(element_type: nil, element_text: nil)
       @element_type = element_type

@@ -24,46 +24,46 @@ module Fountain
 
         script.elements.each do |element|
           if (element.element_text.nil? || element.element_text.match?(/\A\s*\z/)) &&
-             element.element_type != "Page Break"
+              element.element_type != "Page Break"
             next
           end
 
           text_to_write = case element.element_type
-                          when "Comment"
-                            "\n[[#{element.element_text}]]"
-                          when "Boneyard"
-                            "/*#{element.element_text}*/"
-                          when "Synopsis"
-                            "=#{element.element_text}"
-                          when "Scene Heading"
-                            text = element.element_text.to_s
-                            unless "\n#{element.element_text}\n".match?(scene_heading_regex)
-                              text = ".#{text}"
-                            end
-                            if !script.suppress_scene_numbers && element.scene_number
-                              text = "#{text} ##{element.scene_number}#"
-                            end
-                            text
-                          when "Page Break"
-                            "===="
-                          when "Section Heading"
-                            "#{"#" * element.section_depth}#{element.element_text}"
-                          when "Transition"
-                            if "\n#{element.element_text}\n".match?(transition_regex)
-                              element.element_text.to_s
-                            else
-                              "> #{element.element_text}"
-                            end
-                          else
-                            element.element_text.to_s
-                          end
+          when "Comment"
+            "\n[[#{element.element_text}]]"
+          when "Boneyard"
+            "/*#{element.element_text}*/"
+          when "Synopsis"
+            "=#{element.element_text}"
+          when "Scene Heading"
+            text = element.element_text.to_s
+            unless "\n#{element.element_text}\n".match?(scene_heading_regex)
+              text = ".#{text}"
+            end
+            if !script.suppress_scene_numbers && element.scene_number
+              text = "#{text} ##{element.scene_number}#"
+            end
+            text
+          when "Page Break"
+            "===="
+          when "Section Heading"
+            "#{"#" * element.section_depth}#{element.element_text}"
+          when "Transition"
+            if "\n#{element.element_text}\n".match?(transition_regex)
+              element.element_text.to_s
+            else
+              "> #{element.element_text}"
+            end
+          else
+            element.element_text.to_s
+          end
 
           if element.is_centered
-            text_to_write = if text_to_write.match?(/[ ]$/)
-                              "> #{text_to_write}<"
-                            else
-                              "> #{text_to_write} <"
-                            end
+            text_to_write = if text_to_write.match?(/ $/)
+              "> #{text_to_write}<"
+            else
+              "> #{text_to_write} <"
+            end
           end
 
           if element.element_type == "Character" && element.is_dual_dialogue
@@ -74,10 +74,10 @@ module Fountain
             end
           end
 
-          if %w[Dialogue Parenthetical Comment].include?(element.element_type)
-            fountain_content << "#{text_to_write}\n"
+          fountain_content << if %w[Dialogue Parenthetical Comment].include?(element.element_type)
+            "#{text_to_write}\n"
           else
-            fountain_content << "\n#{text_to_write}\n"
+            "\n#{text_to_write}\n"
           end
         end
 

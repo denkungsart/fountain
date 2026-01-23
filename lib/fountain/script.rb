@@ -45,7 +45,7 @@ module Fountain
       document = Writer.document_from_script(self)
       File.write(path, document, mode: "w", encoding: "UTF-8")
       true
-    rescue StandardError
+    rescue
       false
     end
 

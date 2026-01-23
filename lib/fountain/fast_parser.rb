@@ -39,7 +39,7 @@ module Fountain
           found_title_page = true
 
           unless open_key.empty?
-            @title_page << { open_key => open_values }
+            @title_page << {open_key => open_values}
           end
 
           match = line.match(DIRECTIVE_PATTERN)
@@ -50,7 +50,7 @@ module Fountain
           found_title_page = true
 
           unless open_key.empty?
-            @title_page << { open_key => open_values }
+            @title_page << {open_key => open_values}
             open_key = ""
             open_values = []
           end
@@ -60,7 +60,7 @@ module Fountain
           value = match[2]
           key = "authors" if key == "author"
 
-          @title_page << { key => [value] }
+          @title_page << {key => [value]}
           open_key = ""
           open_values = []
         elsif found_title_page
@@ -71,7 +71,7 @@ module Fountain
       if found_title_page
         if !(open_key != "" && open_values.empty? && @title_page.empty?)
           unless open_key.empty?
-            @title_page << { open_key => open_values }
+            @title_page << {open_key => open_values}
             open_key = ""
             open_values = []
           end
@@ -80,7 +80,7 @@ module Fountain
       end
 
       contents = "\n#{contents}"
-      lines = contents.split(/\n/, -1)
+      lines = contents.split("\n", -1)
 
       newlines_before = 0
       index = -1
@@ -200,7 +200,7 @@ module Fountain
           newlines_before = 0
           markup_match = line.match(/^\s*#+/)
           depth = markup_match[0].length
-          text = line[(markup_match.end(0))..-1]
+          text = line[markup_match.end(0)..]
           next if text.nil? || text == ""
 
           element = Element.of("Section Heading", text)
@@ -214,12 +214,13 @@ module Fountain
           scene_number = nil
           text = nil
 
-          if line.match?(/#([^\n#]*?)#\s*$/)
-            scene_number = line.match(/#([^\n#]*?)#\s*$/)[1]
+          scene_number_match = line.match(/#([^\n#]*?)#\s*$/)
+          if scene_number_match
+            scene_number = scene_number_match[1]
             text = line.gsub(/#([^\n#]*?)#\s*$/, "")
-            text = text[1..-1].strip
+            text = text[1..].strip
           else
-            text = line[1..-1].strip
+            text = line[1..].strip
           end
 
           element = Element.of("Scene Heading", text)
@@ -228,7 +229,7 @@ module Fountain
           next
         end
 
-        if newlines_before.positive? && line.match?(/^(INT|EXT|EST|(I|INT)\.?\/(E|EXT)\.?)[\.\-\s][^\n]+$/i)
+        if newlines_before.positive? && line.match?(/^(INT|EXT|EST|(I|INT)\.?\/(E|EXT)\.?)[.\-\s][^\n]+$/i)
           newlines_before = 0
           scene_number = nil
           text = nil
@@ -261,51 +262,44 @@ module Fountain
         end
 
         if !line.empty? && line.start_with?(">")
+          text = line[1..].strip
           if line.length > 1 && line.end_with?("<")
-            text = line[1..-1].strip
             text = text[0...-1].strip
-
             element = Element.of("Action", text)
             element.is_centered = true
-            elements << element
-            newlines_before = 0
-            next
           else
-            text = line[1..-1].strip
-            elements << Element.of("Transition", text)
-            newlines_before = 0
-            next
+            element = Element.of("Transition", text)
           end
+          elements << element
+          newlines_before = 0
+          next
         end
 
         if newlines_before.positive? && line.match?(/^[^a-z]+(\(cont'd\))?$/)
           next_index = index + 1
-          if next_index < lines.length
-            next_line = lines[next_index]
-            unless next_line == ""
-              newlines_before = 0
-              element = Element.of("Character", line)
+          if next_index < lines.length && lines[next_index] != ""
+            newlines_before = 0
+            element = Element.of("Character", line)
 
-              if line.match?(/\^\s*$/)
-                element.is_dual_dialogue = true
-                element.element_text = element.element_text.gsub(/\s*\^\s*$/, "")
+            if line.match?(/\^\s*$/)
+              element.is_dual_dialogue = true
+              element.element_text = element.element_text.gsub(/\s*\^\s*$/, "")
 
-                found_previous_character = false
-                idx = elements.length - 1
-                while idx >= 0 && !found_previous_character
-                  previous_element = elements[idx]
-                  if previous_element.element_type == "Character"
-                    previous_element.is_dual_dialogue = true
-                    found_previous_character = true
-                  end
-                  idx -= 1
+              found_previous_character = false
+              idx = elements.length - 1
+              while idx >= 0 && !found_previous_character
+                previous_element = elements[idx]
+                if previous_element.element_type == "Character"
+                  previous_element.is_dual_dialogue = true
+                  found_previous_character = true
                 end
+                idx -= 1
               end
-
-              elements << element
-              is_inside_dialogue_block = true
-              next
             end
+
+            elements << element
+            is_inside_dialogue_block = true
+            next
           end
         end
 
