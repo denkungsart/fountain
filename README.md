@@ -1,39 +1,172 @@
 # Fountain
 
-TODO: Delete this and the text below, and describe your gem
+A small Ruby library for parsing and writing the Fountain screenplay format.
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/fountain`. To experiment with that code, run `bin/console` for an interactive prompt.
+This gem is based on the original Objective-C implementation by Nima Yousefi
+and John August. It provides a fast line-oriented parser, a regex-based parser,
+and a writer that can round-trip Fountain documents.
 
 ## Installation
 
-TODO: Replace `UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG` with your gem name right after releasing it to RubyGems.org. Please do not do it earlier due to security reasons. Alternatively, replace this section with instructions to install your gem from git if you don't plan to release to RubyGems.org.
+Add to your Gemfile:
 
-Install the gem and add to the application's Gemfile by executing:
-
-```bash
-bundle add UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+```ruby
+gem "fountain"
 ```
 
-If bundler is not being used to manage dependencies, install the gem by executing:
+Then run:
 
 ```bash
-gem install UPDATE_WITH_YOUR_GEM_NAME_IMMEDIATELY_AFTER_RELEASE_TO_RUBYGEMS_ORG
+bundle install
+```
+
+Or install directly:
+
+```bash
+gem install fountain
 ```
 
 ## Usage
 
-TODO: Write usage instructions here
+### Parse a file
 
-## Development
+```ruby
+require "fountain"
 
-After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
+script = Fountain::Script.new(file: "path/to/script.fountain")
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version, push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+script.elements.each do |element|
+  puts "#{element.element_type}: #{element.element_text}"
+end
+```
 
-## Contributing
+### Parse a string
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/[USERNAME]/fountain.
+```ruby
+require "fountain"
+
+input = "FADE IN:\n\nINT. HOUSE - DAY\n\nMAN\nHello."
+script = Fountain::Script.new(string: input)
+
+puts script.elements.map(&:description)
+```
+
+### Choose a parser
+
+The default parser is the fast line-based parser. You can opt into the regex
+parser for closer parity with the original regex implementation:
+
+```ruby
+script = Fountain::Script.new(string: input, parser: :regex)
+```
+
+You can also parse directly:
+
+```ruby
+elements = Fountain::Parser.parse_body(input)
+contents = Fountain::Parser.parse_title_page(input)
+```
+
+### Title page
+
+Title page data is returned as an array of hashes. Values are always arrays.
+
+```ruby
+script = Fountain::Script.new(file: "path/to/script.fountain")
+
+script.title_page.each do |entry|
+  entry.each do |key, values|
+    puts "#{key}: #{values.join(", ")}" # key is lowercase
+  end
+end
+```
+
+### Element details
+
+Each element has fields for type-specific metadata:
+
+```ruby
+element = script.elements.first
+
+puts element.element_type
+puts element.element_text
+puts element.is_centered
+puts element.is_dual_dialogue
+puts element.scene_number
+puts element.section_depth
+```
+
+### Writing Fountain
+
+The writer reconstructs a document from a script:
+
+```ruby
+output = script.string_from_document
+puts output
+```
+
+You can also render only the title page or body:
+
+```ruby
+script.string_from_title_page
+script.string_from_body
+```
+
+### Suppress scene numbers
+
+When writing, you can suppress scene numbers:
+
+```ruby
+script.suppress_scene_numbers = true
+puts script.string_from_document
+```
+
+## API Reference
+
+### Fountain::Script
+
+- `Fountain::Script.new(file:, string:, parser:)`
+- `load_file(path, parser: :fast)`
+- `load_string(contents, parser: :fast)`
+- `elements` (array of `Fountain::Element`)
+- `title_page` (array of hashes)
+- `string_from_document`, `string_from_title_page`, `string_from_body`
+- `suppress_scene_numbers` (boolean)
+
+### Fountain::Element
+
+- `element_type` (String)
+- `element_text` (String)
+- `is_centered` (boolean)
+- `is_dual_dialogue` (boolean)
+- `scene_number` (String or nil)
+- `section_depth` (Integer)
+- `description` (String)
+
+### Fountain::Parser
+
+Regex-based parser:
+
+- `parse_body(string)`
+- `parse_title_page(string)`
+
+### Fountain::FastParser
+
+Fast line-based parser:
+
+- `Fountain::FastParser.new(string)`
+- `Fountain::FastParser.from_file(path)`
+- `elements`
+- `title_page`
+
+## Testing
+
+Run the test suite with:
+
+```bash
+bundle exec rake test
+```
 
 ## License
 
-The gem is available as open source under the terms of the [MIT License](https://opensource.org/licenses/MIT).
+This gem is available as open source under the terms of the MIT License.
