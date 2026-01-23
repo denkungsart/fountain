@@ -4,8 +4,8 @@ require "fountain/element"
 
 module Fountain
   class FastParser
-    INLINE_DIRECTIVE_PATTERN = /^([^\t\s][^:]+):\s*([^\t\s].*$)/
-    DIRECTIVE_PATTERN = /^([^\t\s][^:]+):([\t\s]*$)/
+    INLINE_DIRECTIVE_PATTERN = /^(\S[^:]+):\s*(\S.*$)/
+    DIRECTIVE_PATTERN = /^(\S[^:]+):(\s*$)/
 
     attr_reader :elements, :title_page
 

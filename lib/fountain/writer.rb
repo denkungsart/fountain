@@ -23,7 +23,7 @@ module Fountain
         transition_regex = Regexp.new(Regexes::TRANSITION_PATTERN)
 
         script.elements.each do |element|
-          if (element.element_text.nil? || element.element_text.match?(/^[\s\n\t]*$/)) &&
+          if (element.element_text.nil? || element.element_text.match?(/\A\s*\z/)) &&
              element.element_type != "Page Break"
             next
           end
