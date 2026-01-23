@@ -3,8 +3,8 @@
 A small Ruby library for parsing and writing the Fountain screenplay format.
 
 This gem is based on the original Objective-C implementation by Nima Yousefi
-and John August. It provides a fast line-oriented parser, a regex-based parser,
-and a writer that can round-trip Fountain documents.
+and John August. It provides a fast line-oriented parser and a writer that can
+round-trip Fountain documents.
 
 ## Installation
 
@@ -51,20 +51,12 @@ script = Fountain::Script.new(string: input)
 puts script.elements.map(&:description)
 ```
 
-### Choose a parser
-
-The default parser is the fast line-based parser. You can opt into the regex
-parser for closer parity with the original regex implementation:
+### Parse directly (fast parser)
 
 ```ruby
-script = Fountain::Script.new(string: input, parser: :regex)
-```
-
-You can also parse directly:
-
-```ruby
-elements = Fountain::Parser.parse_body(input)
-contents = Fountain::Parser.parse_title_page(input)
+parser = Fountain::FastParser.new(input)
+elements = parser.elements
+title_page = parser.title_page
 ```
 
 ### Title page
@@ -125,9 +117,9 @@ puts script.string_from_document
 
 ### Fountain::Script
 
-- `Fountain::Script.new(file:, string:, parser:)`
-- `load_file(path, parser: :fast)`
-- `load_string(contents, parser: :fast)`
+- `Fountain::Script.new(file:, string:)`
+- `load_file(path)`
+- `load_string(contents)`
 - `elements` (array of `Fountain::Element`)
 - `title_page` (array of hashes)
 - `string_from_document`, `string_from_title_page`, `string_from_body`
@@ -142,13 +134,6 @@ puts script.string_from_document
 - `scene_number` (String or nil)
 - `section_depth` (Integer)
 - `description` (String)
-
-### Fountain::Parser
-
-Regex-based parser:
-
-- `parse_body(string)`
-- `parse_title_page(string)`
 
 ### Fountain::FastParser
 

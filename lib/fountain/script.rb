@@ -1,39 +1,32 @@
 # frozen_string_literal: true
 
 require "fountain/fast_parser"
-require "fountain/parser"
 require "fountain/writer"
 
 module Fountain
   class Script
     attr_accessor :filename, :elements, :title_page, :suppress_scene_numbers
 
-    def initialize(file: nil, string: nil, parser: :fast)
+    def initialize(file: nil, string: nil)
       @suppress_scene_numbers = false
       @elements = []
       @title_page = []
 
-      load_file(file, parser: parser) if file
-      load_string(string, parser: parser) if string
+      load_file(file) if file
+      load_string(string) if string
     end
 
-    def load_file(path, parser: :fast)
+    def load_file(path)
       @filename = File.basename(path)
       contents = File.read(path, encoding: "UTF-8")
-      load_string(contents, parser: parser, set_filename: false)
+      load_string(contents, set_filename: false)
     end
 
-    def load_string(string, parser: :fast, set_filename: true)
+    def load_string(string, set_filename: true)
       @filename = nil if set_filename
-      case parser
-      when :regex
-        @elements = Parser.parse_body(string)
-        @title_page = Parser.parse_title_page(string)
-      else
-        parsed = FastParser.new(string)
-        @elements = parsed.elements
-        @title_page = parsed.title_page
-      end
+      parsed = FastParser.new(string)
+      @elements = parsed.elements
+      @title_page = parsed.title_page
     end
 
     def string_from_document
